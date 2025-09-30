@@ -1,0 +1,183 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+local UserInputService = game:GetService("UserInputService")
+
+-- ScreenGui principal
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "PainelGui"
+screenGui.ResetOnSpawn = false -- 🔴 NÃO DESAPARECE AO RESPWAN
+screenGui.Parent = PlayerGui
+
+-- Painel principal
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 230)
+frame.Position = UDim2.new(0.3, 0, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Visible = true
+frame.Parent = screenGui
+
+-- Título
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 30)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.Text = "Meu Painel"
+title.TextSize = 20
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.SourceSansBold
+title.Parent = frame
+
+-- Botão de fechar
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, -35, 0, 0)
+closeButton.Text = "X"
+closeButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Font = Enum.Font.SourceSansBold
+closeButton.Parent = frame
+
+-- Botão de abrir (fica escondido até fechar o painel)
+local openButton = Instance.new("ImageButton")
+openButton.Size = UDim2.new(0, 50, 0, 50)
+openButton.Position = UDim2.new(0, 10, 0.5, -25)
+openButton.Image = "rbxassetid://75042186657465"
+openButton.Visible = false
+openButton.Parent = screenGui
+
+-- Função para fechar painel
+closeButton.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	openButton.Visible = true
+end)
+
+-- Função para abrir painel
+openButton.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	openButton.Visible = false
+end)
+
+-- ==============================
+-- Função para pegar HumanoidRootPart com segurança
+-- ==============================
+local function getHRP()
+	local char = player.Character or player.CharacterAdded:Wait()
+	return char:WaitForChild("HumanoidRootPart")
+end
+
+-- ==============================
+-- TELEPORTE 1
+-- ==============================
+local teleportButton1 = Instance.new("TextButton")
+teleportButton1.Size = UDim2.new(0, 200, 0, 40)
+teleportButton1.Position = UDim2.new(0.5, -100, 0, 40)
+teleportButton1.Text = "Teleporte 1"
+teleportButton1.BackgroundColor3 = Color3.fromRGB(50, 150, 250)
+teleportButton1.TextColor3 = Color3.fromRGB(255, 255, 255)
+teleportButton1.Font = Enum.Font.SourceSansBold
+teleportButton1.TextSize = 18
+teleportButton1.Parent = frame
+
+local function teleportToPosition1()
+	local hrp = getHRP()
+	local pos = Vector3.new(-8101.18896, 3.29772353, 77198.7656)
+	local lookVector = Vector3.new(-0.889962673, -9.38111739e-08, -0.456033349)
+	local safePos = Vector3.new(pos.X, pos.Y + 2, pos.Z)
+	hrp.CFrame = CFrame.new(safePos, safePos + lookVector)
+end
+teleportButton1.MouseButton1Click:Connect(teleportToPosition1)
+
+-- ==============================
+-- TELEPORTE 2
+-- ==============================
+local teleportButton2 = Instance.new("TextButton")
+teleportButton2.Size = UDim2.new(0, 200, 0, 40)
+teleportButton2.Position = UDim2.new(0.5, -100, 0, 90)
+teleportButton2.Text = "Teleporte 2"
+teleportButton2.BackgroundColor3 = Color3.fromRGB(50, 200, 100)
+teleportButton2.TextColor3 = Color3.fromRGB(255, 255, 255)
+teleportButton2.Font = Enum.Font.SourceSansBold
+teleportButton2.TextSize = 18
+teleportButton2.Parent = frame
+
+local function teleportToPosition2()
+	local hrp = getHRP()
+	local targetCFrame = CFrame.new(
+		-102252.648, 1.00672984, 584.326904, 
+		-0.169452056, -3.65393653e-08, 0.985538423, 
+		3.00195897e-14, 1, 3.70755409e-08, 
+		-0.985538423, 6.28789537e-09, -0.169452056
+	)
+	hrp.CFrame = targetCFrame
+end
+teleportButton2.MouseButton1Click:Connect(teleportToPosition2)
+
+-- ==============================
+-- TELEPORTE 3
+-- ==============================
+local teleportButton3 = Instance.new("TextButton")
+teleportButton3.Size = UDim2.new(0, 200, 0, 40)
+teleportButton3.Position = UDim2.new(0.5, -100, 0, 140)
+teleportButton3.Text = "Teleporte 3"
+teleportButton3.BackgroundColor3 = Color3.fromRGB(200, 150, 50)
+teleportButton3.TextColor3 = Color3.fromRGB(255, 255, 255)
+teleportButton3.Font = Enum.Font.SourceSansBold
+teleportButton3.TextSize = 18
+teleportButton3.Parent = frame
+
+local function teleportToPosition3()
+	local hrp = getHRP()
+	local targetCFrame = CFrame.new(
+		2500, 50, -1200, -- POSIÇÃO DO TELEPORTE 3
+		0, 0, -1,
+		0, 1, 0,
+		1, 0, 0
+	)
+	hrp.CFrame = targetCFrame
+end
+teleportButton3.MouseButton1Click:Connect(teleportToPosition3)
+
+-- ==============================
+-- SISTEMA DE DRAG (arrastar painel)
+-- ==============================
+local dragging = false
+local dragInput, dragStart, startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	frame.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+frame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
